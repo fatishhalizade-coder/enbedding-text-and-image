@@ -115,6 +115,18 @@ print(emb.shape)  # (2, 128)
 model.save_pretrained("artifacts/image_tiny")
 ```
 
+### Devices
+
+`embed(..., device=...)` moves the encoded inputs, not the model. Move the
+model first and pass the same device, otherwise the call raises a clear error
+instead of failing deep inside a matmul:
+
+```python
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model.to(device)
+emb = model.embed(["a sentence"], device=device)
+```
+
 ### Image presets
 
 | Preset | Image | Patch | Hidden | Layers | Embed dim |

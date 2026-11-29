@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import torch
 
 from dual_embeddings.similarity import cosine_similarity
@@ -30,13 +31,30 @@ def test_tokenizer_train_encode_decode(tmp_path):
     assert enc["attention_mask"].sum() > 0
 
     ids = tok.encode("سلام دنیا", max_length=None, padding=False)["input_ids"]
-    text = tok.decode(ids)
-    assert "سلام" in text or len(text) > 0
+    assert tok.unk_id not in ids
+    assert tok.decode(ids) == "سلام دنیا"
 
     tok.save(tmp_path / "tok")
     tok2 = TextTokenizer.load(tmp_path / "tok")
     assert tok2.vocab_size == tok.vocab_size
     assert tok2.encode("hello")["input_ids"] == tok.encode("hello")["input_ids"]
+
+
+def test_batch_encode_without_padding():
+    tok = TextTokenizer(config=TokenizerConfig(vocab_size=500, min_frequency=1))
+    tok.train(CORPUS, vocab_size=500)
+
+    texts = ["hello", "سلام دنیا", "neural embedding network"]
+    batch = tok.batch_encode(texts, padding=False, return_tensors=None)
+    lengths = [len(ids) for ids in batch["input_ids"]]
+    assert len(set(lengths)) > 1  # genuinely ragged input
+    assert lengths == [len(mask) for mask in batch["attention_mask"]]
+    for ids, text in zip(batch["input_ids"], texts):
+        assert tok.decode(ids) == text
+
+    # A ragged batch cannot be represented as a single tensor.
+    with pytest.raises(ValueError, match="different token lengths"):
+        tok.batch_encode(texts, padding=False, return_tensors="pt")
 
 
 def test_text_embedding_forward_and_normalize():

@@ -194,6 +194,11 @@ class ImageEmbeddingModel(nn.Module):
         ``image_size`` + optional ImageNet normalization), so a batch tensor and
         its individual images produce identical embeddings. Tensors may hold
         values in ``[0, 1]`` or ``[0, 255]`` (``uint8`` is scaled automatically).
+
+        ``device`` only places the preprocessed pixel batch; the model keeps
+        whatever device it is already on. Call ``model.to(device)`` first, then
+        pass the same ``device`` here, otherwise pixels and weights end up on
+        different devices.
         """
         if isinstance(images, (str, Path)) or is_pil_image(images):
             images = [images]  # type: ignore[list-item]
@@ -209,7 +214,19 @@ class ImageEmbeddingModel(nn.Module):
                     f"got shape {tuple(images.shape)}"
                 )
 
-        device = torch.device(device or next(self.parameters()).device)
+        model_device = next(self.parameters()).device
+        device = torch.device(device) if device is not None else model_device
+        wrong_device = device.type != model_device.type or (
+            device.index is not None
+            and model_device.index is not None
+            and device.index != model_device.index
+        )
+        if wrong_device:
+            raise RuntimeError(
+                f"Model weights are on {model_device} but embed(device={device}) "
+                "would move the pixels elsewhere. Call model.to(device) before "
+                "embedding, or omit the device argument."
+            )
         seq = list(images)  # type: ignore[arg-type]
         if len(seq) == 0:
             raise ValueError("embed() received an empty sequence of images")

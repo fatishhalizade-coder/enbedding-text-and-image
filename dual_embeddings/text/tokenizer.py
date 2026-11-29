@@ -287,9 +287,16 @@ class TextTokenizer:
         padding: bool = True,
         truncation: bool = True,
         return_tensors: Optional[str] = "pt",
-    ) -> Dict[str, "torch.Tensor"]:
-        import torch
+    ) -> Dict[str, Union["torch.Tensor", List[List[int]]]]:
+        """Encode a batch of strings into ``input_ids`` / ``attention_mask``.
 
+        ``padding=True`` pads every row to ``max_length``, so the rows always
+        have equal length. ``padding=False`` keeps the natural length of each
+        row: ``return_tensors=None`` returns nested Python lists, while
+        ``return_tensors="pt"`` is only possible when all rows happen to be the
+        same length and raises ``ValueError`` otherwise, because a tensor
+        cannot hold ragged rows.
+        """
         batch_ids: List[List[int]] = []
         batch_mask: List[List[int]] = []
         for text in texts:
@@ -303,13 +310,24 @@ class TextTokenizer:
             batch_ids.append(enc["input_ids"])  # type: ignore[arg-type]
             batch_mask.append(enc["attention_mask"])  # type: ignore[arg-type]
 
-        result = {
+        if return_tensors != "pt":
+            return {"input_ids": batch_ids, "attention_mask": batch_mask}
+
+        lengths = {len(ids) for ids in batch_ids}
+        if len(lengths) > 1:
+            raise ValueError(
+                "batch_encode(return_tensors='pt') cannot stack texts of "
+                f"different token lengths (got {sorted(lengths)}). Pass "
+                "padding=True to pad to max_length, or return_tensors=None "
+                "to get nested lists."
+            )
+
+        import torch
+
+        return {
             "input_ids": torch.tensor(batch_ids, dtype=torch.long),
             "attention_mask": torch.tensor(batch_mask, dtype=torch.long),
         }
-        if return_tensors != "pt":
-            return {k: v.tolist() for k, v in result.items()}  # type: ignore[return-value]
-        return result
 
     def decode(self, ids: Sequence[int], skip_special_tokens: bool = True) -> str:
         tokens = []

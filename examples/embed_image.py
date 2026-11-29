@@ -47,9 +47,10 @@ def main() -> None:
     print("\nPairwise cosine similarity:")
     print(sims)
 
-    # Same-color images (0 and 3) should be closer than different colors on average
-    print(f"\nsim(red0, red3) = {sims[0, 3]:.3f}")
-    print(f"sim(red0, green) = {sims[0, 1]:.3f}")
+    # The weights are randomly initialized and untrained, so these similarities
+    # are arbitrary: they show the API output, not learned color similarity.
+    print(f"\nsim(demo_0, demo_3) = {sims[0, 3]:.3f}")
+    print(f"sim(demo_0, demo_1) = {sims[0, 1]:.3f}")
 
     out = "artifacts/image_tiny"
     model.save_pretrained(out)

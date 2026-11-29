@@ -206,7 +206,13 @@ class TextEmbeddingModel(nn.Module):
         batch_size: int = 32,
         device: Optional[Union[str, torch.device]] = None,
     ) -> torch.Tensor:
-        """High-level API: raw string(s) → embedding tensor ``(N, D)``."""
+        """High-level API: raw string(s) → embedding tensor ``(N, D)``.
+
+        ``device`` only places the encoded inputs; the model keeps whatever
+        device it is already on. Call ``model.to(device)`` first, then pass the
+        same ``device`` here, otherwise inputs and weights end up on different
+        devices.
+        """
         if self.tokenizer is None:
             raise RuntimeError(
                 "No tokenizer attached. Pass a TextTokenizer to the constructor "
@@ -217,7 +223,19 @@ class TextEmbeddingModel(nn.Module):
         if len(texts) == 0:
             raise ValueError("embed() received an empty sequence of texts")
 
-        device = torch.device(device or next(self.parameters()).device)
+        model_device = next(self.parameters()).device
+        device = torch.device(device) if device is not None else model_device
+        wrong_device = device.type != model_device.type or (
+            device.index is not None
+            and model_device.index is not None
+            and device.index != model_device.index
+        )
+        if wrong_device:
+            raise RuntimeError(
+                f"Model weights are on {model_device} but embed(device={device}) "
+                "would move the inputs elsewhere. Call model.to(device) before "
+                "embedding, or omit the device argument."
+            )
         max_length = max_length or self.config.max_position_embeddings
         was_training = self.training
         self.eval()
