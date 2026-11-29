@@ -1,14 +1,9 @@
 Neural networks learn dense vector representations of text.
 Vision transformers embed images into numerical vectors.
-شبکه‌های عصبی متن را به بردارهای عددی تبدیل می‌کنند.
-مدل بینایی ماشین تصویر را به فضای امبدینگ نگاشت می‌کند.
 Cats and dogs are common pet animals.
-گربه و سگ حیوانات خانگی رایجی هستند.
 The weather is sunny and warm today.
-هوا امروز آفتابی و گرم است.
 Open source software thrives on clear documentation.
-نرم‌افزار متن‌باز با مستندات شفاف پیشرفت می‌کند.
 Tokenization splits text into subword units.
-توکنایز کردن متن را به واحدهای زیرکلمه تقسیم می‌کند.
 Contrastive learning aligns related samples in embedding space.
-یادگیری تقابلی نمونه‌های مرتبط را در فضای امبدینگ هم‌راستا می‌کند.
+Embeddings make similarity search a cheap dot product.
+A good tokenizer keeps unseen words representable.

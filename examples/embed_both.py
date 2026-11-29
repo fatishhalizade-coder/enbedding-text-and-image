@@ -16,14 +16,14 @@ def main() -> None:
         "a red square",
         "a green square",
         "a blue square",
-        "یک مربع قرمز",
-        "یک مربع سبز",
-        "یک مربع آبی",
+        "a bright red circle",
+        "a dark green rectangle",
+        "a pale blue triangle",
     ]
     text_tok, text_model = build_text_stack(corpus, preset="tiny", vocab_size=800)
-    text_emb = text_model.embed(["red square", "مربع قرمز"])
+    text_emb = text_model.embed(["red square", "green square"])
     print("Text embeddings:", tuple(text_emb.shape))
-    print("Text cosine(red_en, red_fa):", float(cosine_similarity(text_emb[0], text_emb[1])))
+    print("Text cosine(red, green):", float(cosine_similarity(text_emb[0], text_emb[1])))
 
     # ---- Image network (independent) ----
     image_model = ImageEmbeddingModel.create_tiny()

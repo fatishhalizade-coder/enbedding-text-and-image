@@ -12,19 +12,17 @@ from dual_embeddings.text.model import build_text_stack
 
 def main() -> None:
     # Windows consoles default to a legacy code page that cannot print
-    # Persian text or symbols such as "≈" / "→".
+    # symbols such as "≈" / "→".
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     corpus = [
         "Neural networks learn dense vector representations of text.",
         "Vision transformers embed images into the same kind of vectors.",
-        "شبکه‌های عصبی متن را به بردارهای عددی تبدیل می‌کنند.",
-        "مدل بینایی ماشین تصویر را به فضای امبدینگ نگاشت می‌کند.",
         "Cats and dogs are common pet animals.",
-        "گربه و سگ حیوانات خانگی رایجی هستند.",
         "The weather is sunny and warm today.",
-        "هوا امروز آفتابی و گرم است.",
+        "Subword tokenization splits text into reusable units.",
+        "Contrastive learning aligns related samples in embedding space.",
     ]
 
     tokenizer, model = build_text_stack(corpus, preset="tiny", vocab_size=1000)
@@ -32,8 +30,8 @@ def main() -> None:
 
     queries = [
         "text embeddings with neural networks",
-        "امبدینگ متن با شبکه عصبی",
         "cats and dogs",
+        "sunny weather",
     ]
     emb = model.embed(queries)
     print("Embedding shape:", tuple(emb.shape))

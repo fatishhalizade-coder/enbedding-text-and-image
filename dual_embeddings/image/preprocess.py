@@ -1,9 +1,11 @@
 """Image loading and normalization for the Vision Transformer encoder.
 
-Follows the standard ImageNet / ViT preprocessing recipe used by
-huggingface/transformers ViT and torchvision:
+Keeps the ImageNet / ViT conventions that matter for the embedding maths
+(``[0, 1]`` float RGB, channel-wise mean / std) but resizes differently: the
+image is stretched directly to ``image_size`` x ``image_size``, so the aspect
+ratio is **not** preserved and nothing is cropped.
 
-* resize shorter side / square crop to ``image_size``
+* resize to a square ``image_size`` x ``image_size`` (squash, no crop)
 * convert to RGB float tensor in ``[0, 1]``
 * channel-wise normalize with ImageNet mean / std (optional)
 """
