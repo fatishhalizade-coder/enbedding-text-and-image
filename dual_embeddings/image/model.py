@@ -187,25 +187,27 @@ class ImageEmbeddingModel(nn.Module):
         batch_size: int = 16,
         device: Optional[Union[str, torch.device]] = None,
     ) -> torch.Tensor:
-        """High-level API: path / PIL / tensor → ``(N, D)`` embeddings."""
+        """High-level API: path / PIL / tensor → ``(N, D)`` embeddings.
+
+        Accepts a single ``(C, H, W)`` tensor or a ``(B, C, H, W)`` batch. Every
+        input — tensor or not — goes through the same preprocessing (resize to
+        ``image_size`` + optional ImageNet normalization), so a batch tensor and
+        its individual images produce identical embeddings. Tensors may hold
+        values in ``[0, 1]`` or ``[0, 255]`` (``uint8`` is scaled automatically).
+        """
         if isinstance(images, (str, Path)) or is_pil_image(images):
             images = [images]  # type: ignore[list-item]
-        elif isinstance(images, torch.Tensor) and images.ndim == 3:
-            images = [images]
-        elif isinstance(images, torch.Tensor) and images.ndim == 4:
-            # Already a batch of tensors
-            device = torch.device(device or next(self.parameters()).device)
-            was_training = self.training
-            self.eval()
-            try:
-                return self.encode_pixels(images.to(device))
-            finally:
-                self.train(was_training)
         elif isinstance(images, torch.Tensor):
-            raise ValueError(
-                "Expected a (C, H, W) image or a (B, C, H, W) batch tensor, "
-                f"got shape {tuple(images.shape)}"
-            )
+            if images.ndim == 3:
+                images = [images]
+            elif images.ndim == 4:
+                # Unbatch so the per-image preprocessing path is reused.
+                images = list(images)
+            else:
+                raise ValueError(
+                    "Expected a (C, H, W) image or a (B, C, H, W) batch tensor, "
+                    f"got shape {tuple(images.shape)}"
+                )
 
         device = torch.device(device or next(self.parameters()).device)
         seq = list(images)  # type: ignore[arg-type]

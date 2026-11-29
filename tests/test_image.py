@@ -59,6 +59,18 @@ def test_embed_accepts_tensors():
         model.embed(torch.rand(1, 2, 3, 32, 32))
 
 
+def test_tensor_batch_matches_single_image_preprocessing():
+    """A (B, C, H, W) tensor must be preprocessed like the same single images."""
+    model = ImageEmbeddingModel.create_tiny()
+    batch = torch.rand(2, 3, 32, 32) * 255.0  # raw pixel range, needs scaling
+
+    from_batch = model.embed(batch)
+    single = model.embed(batch[0])
+
+    assert torch.allclose(single[0], from_batch[0], atol=1e-5)
+    assert torch.allclose(model.embed(batch[1])[0], from_batch[1], atol=1e-5)
+
+
 def test_patch_count():
     cfg = ImageEmbeddingConfig(image_size=224, patch_size=16, hidden_size=192, num_attention_heads=3)
     assert cfg.num_patches == 196

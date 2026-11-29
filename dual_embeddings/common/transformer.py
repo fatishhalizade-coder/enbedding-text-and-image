@@ -16,14 +16,20 @@ import torch.nn.functional as F
 
 
 def sinusoidal_position_encoding(max_len: int, dim: int) -> torch.Tensor:
-    """Classic sinusoidal positional encodings from Attention Is All You Need."""
+    """Classic sinusoidal positional encodings from Attention Is All You Need.
+
+    Supports even and odd ``dim``: with an odd width the last column keeps only
+    the sine term, so ``cos`` uses the first ``dim // 2`` frequencies.
+    """
     position = torch.arange(max_len, dtype=torch.float32).unsqueeze(1)
     div_term = torch.exp(
         torch.arange(0, dim, 2, dtype=torch.float32) * (-math.log(10000.0) / dim)
     )
     pe = torch.zeros(max_len, dim, dtype=torch.float32)
     pe[:, 0::2] = torch.sin(position * div_term)
-    pe[:, 1::2] = torch.cos(position * div_term)
+    if dim > 1:
+        cos_term = div_term[:-1] if dim % 2 else div_term
+        pe[:, 1::2] = torch.cos(position * cos_term)
     return pe
 
 
