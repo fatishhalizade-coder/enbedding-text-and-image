@@ -4,14 +4,14 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
 
-**دو شبکهٔ عصبی کاملاً جدا** برای ساخت امبدینگ:
+**Two fully independent neural networks** for building embeddings:
 
-| شبکه | ورودی | مراحل | خروجی |
-|------|--------|--------|--------|
-| **TextEmbeddingModel** | متن (فارسی / انگلیسی / …) | توکنایز BPE → Transformer → pooling → projection | بردار `L2`-نرمال |
-| **ImageEmbeddingModel** | تصویر | پیش‌پردازش → Vision Transformer (ViT) → CLS → projection | بردار `L2`-نرمال |
+| Network | Input | Pipeline | Output |
+|---------|-------|----------|--------|
+| **TextEmbeddingModel** | text (Persian / English / …) | BPE tokenize → Transformer → pooling → projection | `L2`-normalized vector |
+| **ImageEmbeddingModel** | image | preprocess → Vision Transformer (ViT) → CLS → projection | `L2`-normalized vector |
 
-وزن‌ها، توکنایزر و ViT **اشتراک ندارند** — هر کدام را جداگانه آموزش، ذخیره و منتشر کنید.
+Weights, tokenizer, and ViT are **not shared** — train, save, and publish each one separately.
 
 ---
 
@@ -71,13 +71,13 @@ from dual_embeddings.text.model import build_text_stack
 
 corpus = [
     "Neural networks embed text into vectors.",
-    "شبکه‌های عصبی متن را به بردار تبدیل می‌کنند.",
-    "Cats and dogs are pets.",
-    "گربه و سگ حیوان خانگی هستند.",
+    "Cats and dogs are common household pets.",
+    "The weather today is sunny and warm.",
+    "Subword tokenization splits text into reusable units.",
 ]
 
 tokenizer, model = build_text_stack(corpus, preset="tiny", vocab_size=2000)
-embeddings = model.embed(["text embeddings", "امبدینگ متن"])
+embeddings = model.embed(["text embeddings", "image embeddings"])
 print(embeddings.shape)  # (2, 128)
 
 model.save_pretrained("artifacts/text_tiny")
@@ -166,7 +166,7 @@ REFERENCES.md       # papers + GitHub sources we studied
 
 1. **Separate networks** — text and image never share weights or token spaces.
 2. **From scratch** — no runtime dependency on `transformers` / `timm`.
-3. **Unicode-ready tokenizer** — byte-level BPE handles Persian and other scripts.
+3. **Unicode-ready tokenizer** — byte-level BPE handles Persian, Arabic and other scripts without a custom vocabulary.
 4. **HF-style save/load** — `save_pretrained` / `from_pretrained` for both models.
 5. **L2-normalized embeddings** — cosine similarity is a simple dot product.
 6. **MIT license** — permissive for research and commercial use.
@@ -193,14 +193,3 @@ By participating you agree to the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 ## License
 
 [MIT](LICENSE) © 2026 Dual Embeddings Contributors
-
----
-
-## فارسی — خلاصه
-
-این مخزن دو شبکهٔ عصبی **مستقل** می‌سازد:
-
-1. **متن:** ورودی متن → توکنایزر BPE سطح بایت → انکودر Transformer → امبدینگ
-2. **تصویر:** ورودی عکس → پیش‌پردازش → Vision Transformer → امبدینگ
-
-برای انتشار در گیت‌هاب آماده است: لایسنس MIT، تست، مثال، مستندات منابع، و API ذخیره/بارگذاری.
