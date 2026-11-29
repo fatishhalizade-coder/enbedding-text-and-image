@@ -48,8 +48,8 @@ image ──► resize/normalize ──► Patch Embed (Conv) ──► [CLS]+po
 ## Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/dual-embeddings.git
-cd dual-embeddings
+git clone https://github.com/fatishhalizade-coder/enbedding-text-and-image.git
+cd enbedding-text-and-image
 
 python -m venv .venv
 # Windows

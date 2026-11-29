@@ -51,9 +51,9 @@ regex = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/YOUR_USERNAME/dual-embeddings"
-Issues = "https://github.com/YOUR_USERNAME/dual-embeddings/issues"
-Source = "https://github.com/YOUR_USERNAME/dual-embeddings"
+Homepage = "https://github.com/fatishhalizade-coder/enbedding-text-and-image"
+Issues = "https://github.com/fatishhalizade-coder/enbedding-text-and-image/issues"
+Source = "https://github.com/fatishhalizade-coder/enbedding-text-and-image"
 
 [project.scripts]
 train-text-tokenizer = "dual_embeddings.text.train_tokenizer:main"
