@@ -25,6 +25,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from dual_embeddings.common.device import resolve_embed_device
 from dual_embeddings.common.transformer import TransformerEncoderBlock
 from dual_embeddings.image.preprocess import (
     ImageInput,
@@ -198,7 +199,9 @@ class ImageEmbeddingModel(nn.Module):
         ``device`` only places the preprocessed pixel batch; the model keeps
         whatever device it is already on. Call ``model.to(device)`` first, then
         pass the same ``device`` here, otherwise pixels and weights end up on
-        different devices.
+        different devices. A bare ``"cuda"`` means the *current* CUDA device, so
+        a model on ``cuda:1`` rejects ``device="cuda"`` when ``cuda:0`` is
+        current.
         """
         if isinstance(images, (str, Path)) or is_pil_image(images):
             images = [images]  # type: ignore[list-item]
@@ -215,18 +218,7 @@ class ImageEmbeddingModel(nn.Module):
                 )
 
         model_device = next(self.parameters()).device
-        device = torch.device(device) if device is not None else model_device
-        wrong_device = device.type != model_device.type or (
-            device.index is not None
-            and model_device.index is not None
-            and device.index != model_device.index
-        )
-        if wrong_device:
-            raise RuntimeError(
-                f"Model weights are on {model_device} but embed(device={device}) "
-                "would move the pixels elsewhere. Call model.to(device) before "
-                "embedding, or omit the device argument."
-            )
+        device = resolve_embed_device(device, model_device, payload="pixels")
         seq = list(images)  # type: ignore[arg-type]
         if len(seq) == 0:
             raise ValueError("embed() received an empty sequence of images")

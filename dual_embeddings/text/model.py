@@ -23,6 +23,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from dual_embeddings.common.device import resolve_embed_device
 from dual_embeddings.common.transformer import (
     TransformerEncoderBlock,
     sinusoidal_position_encoding,
@@ -211,7 +212,8 @@ class TextEmbeddingModel(nn.Module):
         ``device`` only places the encoded inputs; the model keeps whatever
         device it is already on. Call ``model.to(device)`` first, then pass the
         same ``device`` here, otherwise inputs and weights end up on different
-        devices.
+        devices. A bare ``"cuda"`` means the *current* CUDA device, so a model on
+        ``cuda:1`` rejects ``device="cuda"`` when ``cuda:0`` is current.
         """
         if self.tokenizer is None:
             raise RuntimeError(
@@ -224,18 +226,7 @@ class TextEmbeddingModel(nn.Module):
             raise ValueError("embed() received an empty sequence of texts")
 
         model_device = next(self.parameters()).device
-        device = torch.device(device) if device is not None else model_device
-        wrong_device = device.type != model_device.type or (
-            device.index is not None
-            and model_device.index is not None
-            and device.index != model_device.index
-        )
-        if wrong_device:
-            raise RuntimeError(
-                f"Model weights are on {model_device} but embed(device={device}) "
-                "would move the inputs elsewhere. Call model.to(device) before "
-                "embedding, or omit the device argument."
-            )
+        device = resolve_embed_device(device, model_device, payload="inputs")
         max_length = max_length or self.config.max_position_embeddings
         was_training = self.training
         self.eval()

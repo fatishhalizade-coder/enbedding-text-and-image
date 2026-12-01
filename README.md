@@ -119,7 +119,9 @@ model.save_pretrained("artifacts/image_tiny")
 
 `embed(..., device=...)` moves the encoded inputs, not the model. Move the
 model first and pass the same device, otherwise the call raises a clear error
-instead of failing deep inside a matmul:
+instead of failing deep inside a matmul. A bare `"cuda"` means the *current*
+CUDA device, so a model on `cuda:1` with `cuda:0` active is rejected rather than
+silently sending the inputs to the wrong GPU:
 
 ```python
 device = "cuda" if torch.cuda.is_available() else "cpu"
